@@ -8,7 +8,7 @@
 
 ![نسخه](https://img.shields.io/badge/version-1.0.0-3fe0c5) ![Manifest V3](https://img.shields.io/badge/Manifest-V3-123055) ![Chrome Edge Brave](https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20Brave-supported-ffb454) ![فارسی](https://img.shields.io/badge/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-RTL-63285c)
 
-**[⬇️ دانلود نسخهٔ ۱.۰.۰ (ZIP)](https://github.com/DIGijoo/DIGijoo-NeoTab/archive/refs/heads/main.zip)**
+**[⬇️ دانلود نسخهٔ ۱.۰.۰ (ZIP)](https://github.com/DIGijoo/DIGijoo-NeoTab/releases/download/v1.0.0/DIGijoo-NeoTab-v1.0.0.zip)**
 
 [▶️ آپارات دیجی‌جو](https://www.aparat.com/DIGijoo) •
 [📺 یوتیوب دیجی‌جو](https://www.youtube.com/@DIGijoo-ai) •
