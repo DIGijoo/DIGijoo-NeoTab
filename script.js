@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================
-   نئوتَب دیجی‌جو | DIGijoo NeoTab — نسخهٔ 1.0.0
+   نئوتَب دیجی‌جو | DIGijoo NeoTab — نسخهٔ 1.1.0
    ساخته‌شده توسط دیجی‌جو | DIGijoo
    آپارات: https://www.aparat.com/DIGijoo
    یوتیوب: https://www.youtube.com/@DIGijoo-ai
@@ -44,7 +44,7 @@ const safeUrl = u => {
 };
 /* ---------- دیجی‌جو ---------- */
 const DIGIJOO = {
-  version: '1.0.0',
+  version: '1.1.0',
   donate: 'https://donito.me/tahabavand',
   aparatRss: 'https://www.aparat.com/rss/DIGijoo',
   links: [
@@ -97,9 +97,13 @@ const SEARCH_ENGINES = {
   youtube:    { name: 'YouTube',    icon: FAV('youtube.com'),       url: q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}` },
   perplexity: { name: 'Perplexity', icon: FAV('perplexity.ai'),     url: q => `https://www.perplexity.ai/search?q=${encodeURIComponent(q)}` },
   chatgpt:    { name: 'ChatGPT',    icon: FAV('chatgpt.com'),       url: q => `https://chatgpt.com/?q=${encodeURIComponent(q)}` },
-  gemini:     { name: 'Gemini',     icon: FAV('gemini.google.com'), url: q => `https://gemini.google.com/app?q=${encodeURIComponent(q)}`, copy: true },
-  deepseek:   { name: 'DeepSeek',   icon: FAV('deepseek.com'),      url: q => `https://chat.deepseek.com/?q=${encodeURIComponent(q)}`, copy: true },
-  qwen:       { name: 'Qwen',       icon: FAV('qwen.ai'),           url: q => `https://chat.qwen.ai/?q=${encodeURIComponent(q)}`, copy: true }
+  gemini:     { name: 'Gemini',     icon: FAV('gemini.google.com'), url: () => 'https://gemini.google.com/app', copy: true },
+  deepseek:   { name: 'DeepSeek',   icon: FAV('deepseek.com'),      url: () => 'https://chat.deepseek.com/', copy: true },
+  qwen:       { name: 'Qwen',       icon: FAV('qwen.ai'),           url: () => 'https://chat.qwen.ai/', copy: true },
+  bing:       { name: 'Bing',       icon: FAV('bing.com'),          url: q => `https://www.bing.com/search?q=${encodeURIComponent(q)}` },
+  duckduckgo: { name: 'DuckDuckGo', icon: FAV('duckduckgo.com'),    url: q => `https://duckduckgo.com/?q=${encodeURIComponent(q)}` },
+  aparat:     { name: 'آپارات',     icon: FAV('aparat.com'),        url: q => `https://www.aparat.com/result/${encodeURIComponent(q)}` },
+  wikipedia:  { name: 'ویکی‌پدیا',  icon: FAV('fa.wikipedia.org'),  url: q => `https://fa.wikipedia.org/w/index.php?search=${encodeURIComponent(q)}` }
 };
 const QUOTES = [
   { t: 'بشنو این نی چون شکایت می‌کند / از جدایی‌ها حکایت می‌کند', a: 'مولانا' },
@@ -222,6 +226,7 @@ const state = {
     font: "'Vazirmatn','Segoe UI',Tahoma,sans-serif",
     blur: 12, opacity: 12, theme: 'auto', style: 'glass', perf: false,
     bgType: null, bgData: null, weatherLoc: null,
+    accent: '', clockFormat: '24', aparatCount: 5, autofocus: true,
     widgets: { ...DEFAULT_WIDGETS }, collapsed: {},
     layout: JSON.parse(JSON.stringify(DEFAULT_LAYOUT))
   }
@@ -241,10 +246,12 @@ async function init() {
   state.settings.widgets = Object.assign({ ...DEFAULT_WIDGETS }, saved.widgets || {});
   state.settings.collapsed = saved.collapsed || {};
   const lay = saved.layout || {};
-  state.settings.layout = {
-    right: Array.isArray(lay.right) ? lay.right : [...DEFAULT_LAYOUT.right],
-    left:  Array.isArray(lay.left)  ? lay.left  : [...DEFAULT_LAYOUT.left]
-  };
+  const cleanSide = a => Array.isArray(a) ? [...new Set(a.filter(w => ALL_WIDGETS.includes(w)))] : [];
+  state.settings.layout = { right: cleanSide(lay.right), left: cleanSide(lay.left) };
+  if (!state.settings.layout.right.length && !state.settings.layout.left.length)
+    state.settings.layout = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
+  state.settings.widgets.aparat = true; /* بخش آپارات حذف نمی‌شود */
+  delete state.settings.collapsed.aparat;
   ALL_WIDGETS.forEach(w => {
     const inR = state.settings.layout.right.includes(w);
     const inL = state.settings.layout.left.includes(w);
@@ -311,6 +318,7 @@ function applySettings() {
   r.setProperty('--glass-blur', s.blur + 'px');
   r.setProperty('--glass-hi', `rgba(255,255,255,${Math.min(s.opacity * 1.8, 45) / 100})`);
   r.setProperty('--glass-lo', `rgba(255,255,255,${Math.max(s.opacity * 0.35, 2) / 100})`);
+  if (s.accent) r.setProperty('--accent', s.accent); else r.removeProperty('--accent');
 
   const img = $('bg-image'), vid = $('bg-video');
   img.classList.add('hidden'); vid.classList.add('hidden'); vid.pause(); vid.removeAttribute('src');
@@ -318,7 +326,7 @@ function applySettings() {
   else if (s.bgType === 'video' && s.bgData) { vid.src = s.bgData; vid.classList.remove('hidden'); vid.play().catch(() => {}); }
 
   const W = s.widgets;
-  const map = { aparat:'aparat-card', ai:'ai-card', weather:'weather-card', focus:'focus-card', todo:'todo-card',
+  const map = { ai:'ai-card', weather:'weather-card', focus:'focus-card', todo:'todo-card',
     calendar:'calendar-card', notes:'notes-card', worldclock:'worldclock-card', calc:'calc-card',
     stopwatch:'stopwatch-card', converter:'converter-card', system:'system-card', quote:'quote-line' };
   for (const k in map) { const el = $(map[k]); if (el) el.style.display = W[k] ? '' : 'none'; }
@@ -540,14 +548,22 @@ function setupClock() {
   const main = $('clock-main'), sec = $('clock-sec'), dateEl = $('clock-date');
   function tick() {
     const now = new Date();
-    main.textContent = faDigits(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`);
+    if (state.settings.clockFormat === '12') {
+      const h12 = now.getHours() % 12 || 12;
+      main.textContent = faDigits(`${pad2(h12)}:${pad2(now.getMinutes())}`) + (now.getHours() < 12 ? ' ق.ظ' : ' ب.ظ');
+    } else {
+      main.textContent = faDigits(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`);
+    }
     sec.textContent = faDigits(pad2(now.getSeconds()));
     sec.classList.remove('tick'); void sec.offsetWidth; sec.classList.add('tick');
     let jalali;
     try { jalali = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(now); }
     catch (e) { jalali = now.toLocaleDateString('fa-IR'); }
     const greg = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(now);
-    dateEl.innerHTML = `<span>${jalali}</span><span class="sep">•</span><span>${greg}</span>`;
+    let hijri = '';
+    try { hijri = new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch (e) {}
+    dateEl.innerHTML = `<span>${jalali}</span><span class="sep">•</span><span>${greg}</span>` +
+      (hijri ? `<span class="sep">•</span><span>${hijri}</span>` : '');
     const p = periodOf(now.getHours());
     if (p !== lastPeriod) { lastPeriod = p; renderGreeting(p); }
   }
@@ -655,11 +671,14 @@ function setupSearch() {
     if (e.copy) {
       try { navigator.clipboard.writeText(q); } catch (err) {}
       toast('متن کپی شد — در صفحهٔ بازشده Paste کنید (Ctrl+V)', '📋');
+      setTimeout(() => openHere(e.url(q)), 350);
+    } else {
+      openHere(e.url(q));
     }
-    openHere(e.url(q));
   };
   go.addEventListener('click', doSearch);
   input.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+  if (state.settings.autofocus !== false) setTimeout(() => { if (!document.querySelector('#modal-overlay.show')) input.focus(); }, 60);
 }
 
 /* ---------- دستیارها ---------- */
@@ -675,7 +694,7 @@ function renderAi() {
     img.addEventListener('error', () => { img.style.display = 'none'; });
     li.addEventListener('click', e => {
       if (e.target.classList.contains('remove-x')) return;
-      openHere(app.url);
+      if (e.ctrlKey || e.metaKey) window.open(app.url, '_blank'); else openHere(app.url);
     });
     li.querySelector('.remove-x').addEventListener('click', async e => {
       e.stopPropagation();
@@ -774,6 +793,7 @@ function renderLinks() {
     t.addEventListener('click', e => {
       if (e.target.closest('.t-act')) return;
       if (item.type === 'folder') { state.path.push(item.id); renderLinks(); }
+      else if (e.ctrlKey || e.metaKey) window.open(item.url, '_blank');
       else openHere(item.url);
     });
     t.querySelector('.t-del').addEventListener('click', async e => {
@@ -927,6 +947,11 @@ function renderTodos() {
     el.querySelector('input').addEventListener('change', async e => {
       t.done = e.target.checked; await Store.set('todos', state.todos); renderTodos();
     });
+    el.querySelector('.todo-text').title = 'برای ویرایش دوبار کلیک کنید';
+    el.querySelector('.todo-text').addEventListener('dblclick', async () => {
+      const v = prompt('ویرایش کار:', t.text);
+      if (v && v.trim()) { t.text = v.trim(); await Store.set('todos', state.todos); renderTodos(); }
+    });
     el.querySelector('.todo-del').addEventListener('click', async () => {
       state.todos = state.todos.filter(x => x.id !== t.id);
       await Store.set('todos', state.todos); renderTodos();
@@ -955,12 +980,12 @@ const Focus = {
     $('focus-start').textContent = 'شروع'; this.render();
   },
   toggle() {
-    if (this.iv) { this.stop(); $('focus-start').textContent = 'شروع'; }
-    else { this.iv = setInterval(() => this.step(), 1000); $('focus-start').textContent = 'توقف'; }
+    if (this.iv) { this.stop(); $('focus-start').textContent = 'ادامه'; }
+    else { this.endAt = Date.now() + this.rem * 1000; this.iv = setInterval(() => this.step(), 250); $('focus-start').textContent = 'توقف'; }
   },
   stop() { clearInterval(this.iv); this.iv = null; },
   step() {
-    this.rem--;
+    this.rem = Math.max(0, Math.round((this.endAt - Date.now()) / 1000));
     if (this.rem <= 0) {
       this.rem = 0; this.render(); this.stop();
       toast(this.mode === 'focus' ? 'تایمر تمرکز تمام شد — استراحت کن ☕' : 'استراحت تمام شد — بریم سر کار 🚀', '⏰');
@@ -1155,6 +1180,21 @@ function setupCalc() {
       }
       show();
     });
+  });
+  document.addEventListener('keydown', e => {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!$('calc-card') || $('calc-card').style.display === 'none') return;
+    const map = { Enter: '=', '=': '=', Backspace: 'back', Escape: 'C', '*': '×', '/': '÷', '-': '−', '+': '+', '%': '%', '.': '.', '(': '(', ')': ')' };
+    const v = /^[0-9]$/.test(e.key) ? e.key : map[e.key];
+    if (!v) return;
+    const btn = document.querySelector(`.calc-key[data-v="${v}"]`) ||
+      [...document.querySelectorAll('.calc-key')].find(b => b.dataset.v === '+');
+    if (v === '+' && !document.querySelector('.calc-key[data-v="+"]')) {
+      if (expr && !lastIsOp(expr)) { expr += '+'; show(); }
+      return;
+    }
+    if (btn) { e.preventDefault(); btn.click(); }
   });
   show();
 }
@@ -1366,6 +1406,19 @@ function setupSettings() {
     applySettings(); await Store.set('settings', state.settings);
   });
 
+  const ac = $('st-accent'); ac.value = state.settings.accent || '';
+  ac.addEventListener('change', async () => { state.settings.accent = ac.value; await Store.set('settings', state.settings); applySettings(); });
+  const cf = $('st-clock-format'); cf.value = state.settings.clockFormat || '24';
+  cf.addEventListener('change', async () => { state.settings.clockFormat = cf.value; await Store.set('settings', state.settings); });
+  const af = $('st-autofocus'); af.checked = state.settings.autofocus !== false;
+  af.addEventListener('change', async () => { state.settings.autofocus = af.checked; await Store.set('settings', state.settings); });
+  const apc = $('st-aparat-count'); apc.value = String(state.settings.aparatCount || 5);
+  apc.addEventListener('change', async () => {
+    state.settings.aparatCount = +apc.value;
+    await Store.set('settings', state.settings);
+    setupAparat(true);
+  });
+
   const pf = $('perf-mode'); pf.checked = !!state.settings.perf;
   pf.addEventListener('change', async () => {
     state.settings.perf = pf.checked;
@@ -1373,7 +1426,7 @@ function setupSettings() {
     toast(pf.checked ? 'حالت سریع فعال شد ⚡' : 'حالت سریع غیرفعال شد');
   });
 
-  const wmap = { aparat:'w-aparat', ai:'w-ai', weather:'w-weather', focus:'w-focus', todo:'w-todo', calendar:'w-calendar',
+  const wmap = { ai:'w-ai', weather:'w-weather', focus:'w-focus', todo:'w-todo', calendar:'w-calendar',
     notes:'w-notes', quote:'w-quote', worldclock:'w-worldclock', calc:'w-calc',
     stopwatch:'w-stopwatch', converter:'w-converter', system:'w-system',
     seconds:'w-seconds', sideLeft:'w-side-left', sideRight:'w-side-right' };
@@ -1473,3 +1526,188 @@ function setupKeys() {
     }
   });
 }
+/* ============================================================
+   دیجی‌جو: درباره، خوش‌آمد، حمایت مالی، ویدیوهای آپارات
+============================================================ */
+function socialGridHtml() {
+  return '<div class="social-grid">' + DIGIJOO.links.map(l =>
+    `<a class="social-btn" href="${l.url}"><span>${l.icon}</span>${l.name}</a>`).join('') + '</div>';
+}
+function renderAboutLinks() {
+  const el = $('about-links');
+  if (el) el.innerHTML = socialGridHtml();
+}
+
+/* خوش‌آمد فقط بار اول نصب؛ پیام حمایت فقط بعد از ۷ روز و بعد از ۳۰ روز،
+   هر کدام یک بار. بعد از آن فقط بخش «دربارهٔ دیجی‌جو» در تنظیمات می‌ماند. */
+async function setupDigijooMeta() {
+  const now = Date.now(), DAY = 864e5;
+  let meta = await Store.get('digijooMeta', null);
+  if (!meta || typeof meta !== 'object') meta = {};
+  if (!meta.firstSeen) meta.firstSeen = now;
+  const age = now - meta.firstSeen;
+  const save = () => Store.set('digijooMeta', meta);
+
+  if (!meta.welcomed) {
+    meta.welcomed = true; await save();
+    openModal(`
+      <div class="modal-head"><h2>✦ به نئوتَب دیجی‌جو خوش آمدید</h2><button class="icon-btn close-btn" id="m-close">✕</button></div>
+      <p class="welcome-text">این داشبورد شیشه‌ای ساخته‌شده توسط <b>دیجی‌جو | DIGijoo</b> است؛
+      آموزش هوش مصنوعی و اپ‌های ادیت. ما را در شبکه‌های اجتماعی دنبال کنید:</p>
+      ${socialGridHtml()}
+      <div class="form-actions" style="margin-top:16px"><button class="primary-btn" id="m-start">شروع کنیم 🚀</button></div>`,
+      () => { $('m-start').addEventListener('click', closeModal); });
+    return;
+  }
+  if (age >= 30 * DAY && !meta.donate30) {
+    meta.donate30 = true; meta.donate7 = true; await save();
+    showDonateModal('یک ماهه که با نئوتَب دیجی‌جو همراهید ❤️');
+  } else if (age >= 7 * DAY && !meta.donate7) {
+    meta.donate7 = true; await save();
+    showDonateModal('یک هفته‌ست که از نئوتَب دیجی‌جو استفاده می‌کنید ❤️');
+  } else {
+    await save();
+  }
+}
+function showDonateModal(title) {
+  openModal(`
+    <div class="modal-head"><h2>${title}</h2><button class="icon-btn close-btn" id="m-close">✕</button></div>
+    <p class="welcome-text">نئوتَب دیجی‌جو رایگان است و رایگان می‌ماند. اگر دوستش دارید،
+    با یک حمایت مالی کوچک به ادامهٔ ساخت آموزش‌ها و ابزارهای رایگان دیجی‌جو کمک کنید.</p>
+    <div class="form-actions" style="margin-top:14px">
+      <button class="btn-ghost" id="m-later">بعداً</button>
+      <a class="primary-btn donate-cta" href="${DIGIJOO.donate}">❤️ حمایت مالی از دیجی‌جو</a>
+    </div>`,
+    () => { $('m-later').addEventListener('click', closeModal); });
+}
+
+/* ---------- ویدیوهای کانال آپارات دیجی‌جو ----------
+   نکتهٔ مهم: خروجی RSS آپارات موجودیت‌های HTML مثل &zwnj; دارد و XML معتبر
+   نیست؛ DOMParser روی آن خطای تجزیه می‌دهد و هیچ ویدیویی پیدا نمی‌شود.
+   برای همین RSS با تجزیه‌گر متنی امن خوانده می‌شود. */
+function decodeEntities(t) {
+  return String(t || '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&zwnj;/g, '‌').replace(/&nbsp;/g, ' ')
+    .replace(/&laquo;/g, '«').replace(/&raquo;/g, '»')
+    .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n))
+    .replace(/&amp;/g, '&')
+    .replace(/<[^>]+>/g, '')
+    .trim();
+}
+function parseAparatRss(text, count) {
+  const items = [];
+  const blocks = String(text || '').match(/<item>[\s\S]*?<\/item>/g) || [];
+  for (const b of blocks) {
+    const pick = tag => {
+      const m = b.match(new RegExp('<' + tag + '>([\\s\\S]*?)</' + tag + '>'));
+      return m ? decodeEntities(m[1]) : '';
+    };
+    const link = pick('link');
+    const title = pick('title');
+    const id = link.replace(/\/$/, '').split('/').pop();
+    if (id && title && safeUrl(link)) items.push({ id, title, link, thumb: null, date: pick('pubDate') });
+    if (items.length >= count) break;
+  }
+  return items;
+}
+function relDateFa(d) {
+  const t = Date.parse(d);
+  if (!t) return '';
+  const diff = Date.now() - t, DAY = 864e5;
+  if (diff < 3600e3) return 'همین حالا';
+  if (diff < DAY) return faDigits(Math.floor(diff / 3600e3)) + ' ساعت پیش';
+  if (diff < 2 * DAY) return 'دیروز';
+  if (diff < 30 * DAY) return faDigits(Math.floor(diff / DAY)) + ' روز پیش';
+  return new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long' }).format(new Date(t));
+}
+async function fetchTimeout(url, ms) {
+  const ctl = new AbortController();
+  const to = setTimeout(() => ctl.abort(), ms || 8000);
+  try { return await fetch(url, { signal: ctl.signal }); }
+  finally { clearTimeout(to); }
+}
+async function aparatPoster(v) {
+  const urls = [
+    'https://www.aparat.com/api/fa/v1/video/video/show/videohash/' + encodeURIComponent(v.id),
+    'https://www.aparat.com/etc/api/video/videohash/' + encodeURIComponent(v.id)
+  ];
+  for (const u of urls) {
+    try {
+      const r = await fetchTimeout(u, 6000);
+      if (!r.ok) continue;
+      const d = await r.json();
+      const a = (d && d.data && d.data.attributes) || (d && d.video) || {};
+      const poster = a.big_poster || a.poster || a.small_poster;
+      if (poster && safeUrl(poster)) { v.thumb = poster; return; }
+    } catch (e) { /* منبع بعدی */ }
+  }
+}
+let aparatLoading = false;
+async function setupAparat(force) {
+  const list = $('aparat-list');
+  if (!list || aparatLoading) return;
+  aparatLoading = true;
+  const count = Math.min(6, Math.max(3, state.settings.aparatCount || 5));
+  const cached = await Store.get('aparatCache', null);
+  const hasCache = cached && Array.isArray(cached.videos) && cached.videos.length;
+  if (hasCache) renderAparat(cached.videos.slice(0, count));
+  const btn = $('aparat-refresh');
+  if (btn) btn.classList.add('spinning');
+  try {
+    let items = null, lastErr = null;
+    for (let attempt = 0; attempt < 2 && !items; attempt++) {
+      try {
+        const r = await fetchTimeout(DIGIJOO.aparatRss + '?_=' + Date.now(), 8000);
+        if (!r.ok) throw new Error('rss ' + r.status);
+        items = parseAparatRss(await r.text(), count);
+        if (!items.length) throw new Error('rss empty');
+      } catch (e) {
+        lastErr = e; items = null;
+        if (attempt === 0) await new Promise(res => setTimeout(res, 700));
+      }
+    }
+    if (!items) throw lastErr || new Error('rss');
+    if (hasCache) items.forEach(v => {
+      const old = cached.videos.find(o => o.id === v.id);
+      if (old && old.thumb) v.thumb = old.thumb;
+    });
+    renderAparat(items);
+    await Promise.all(items.filter(v => !v.thumb).map(aparatPoster));
+    renderAparat(items);
+    await Store.set('aparatCache', { t: Date.now(), videos: items });
+  } catch (e) {
+    if (!hasCache) {
+      list.innerHTML = `<a class="aparat-fallback" href="https://www.aparat.com/DIGijoo">
+        ▶️ دیدن ویدیوهای دیجی‌جو در آپارات</a>`;
+    }
+  } finally {
+    aparatLoading = false;
+    if (btn) btn.classList.remove('spinning');
+  }
+}
+function renderAparat(videos) {
+  const list = $('aparat-list');
+  if (!list) return;
+  list.innerHTML = '';
+  videos.forEach(v => {
+    const a = document.createElement('a');
+    a.className = 'aparat-item';
+    a.href = v.link;
+    a.title = v.title;
+    const thumb = v.thumb
+      ? `<img src="${escAttr(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+      : '<span class="aparat-thumb-fallback">▶</span>';
+    const when = v.date ? `<span class="aparat-date">${esc(relDateFa(v.date))}</span>` : '';
+    a.innerHTML = `<span class="aparat-thumb">${thumb}<span class="aparat-play">▶</span></span>
+      <span class="aparat-meta"><span class="aparat-title">${esc(v.title)}</span>${when}</span>`;
+    const img = a.querySelector('img');
+    if (img) img.addEventListener('error', () => { img.replaceWith(Object.assign(document.createElement('span'), { className: 'aparat-thumb-fallback', textContent: '▶' })); });
+    list.appendChild(a);
+  });
+}
+document.addEventListener('click', e => {
+  if (e.target && e.target.id === 'aparat-refresh') setupAparat(true);
+});

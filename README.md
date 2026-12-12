@@ -6,9 +6,9 @@
 
 ![پیش‌نمایش نئوتَب دیجی‌جو](assets/preview.svg)
 
-![نسخه](https://img.shields.io/badge/version-1.0.0-3fe0c5) ![Manifest V3](https://img.shields.io/badge/Manifest-V3-123055) ![Chrome Edge Brave](https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20Brave-supported-ffb454) ![فارسی](https://img.shields.io/badge/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-RTL-63285c)
+![نسخه](https://img.shields.io/badge/version-1.1.0-3fe0c5) ![Manifest V3](https://img.shields.io/badge/Manifest-V3-123055) ![Chrome Edge Brave](https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20Brave-supported-ffb454) ![فارسی](https://img.shields.io/badge/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-RTL-63285c)
 
-**[⬇️ دانلود نسخهٔ ۱.۰.۰ (ZIP)](https://github.com/DIGijoo/DIGijoo-NeoTab/releases/download/v1.0.0/DIGijoo-NeoTab-v1.0.0.zip)**
+**[⬇️ دانلود نسخهٔ ۱.۱.۰ (ZIP)](https://github.com/DIGijoo/DIGijoo-NeoTab/releases/download/v1.1.0/DIGijoo-NeoTab-v1.1.0.zip)**
 
 [▶️ آپارات دیجی‌جو](https://www.aparat.com/DIGijoo) •
 [📺 یوتیوب دیجی‌جو](https://www.youtube.com/@DIGijoo-ai) •
@@ -93,6 +93,14 @@
 | `script.js` | منطق همهٔ ابزارک‌ها، ویدیوهای آپارات و بخش دیجی‌جو |
 | `assets/preview.svg` | تصویر پیش‌نمایش |
 | `assets/icon.svg` | آیکن افزونه |
+
+## 📝 نسخهٔ ۱.۱.۰
+
+- رفع باگ اصلی نمایش ویدیوها: بخش آپارات حالا جدیدترین ویدیوها را سریع و درست می‌آورد (نمایش فوری از کش + دریافت تازه در هر بار باز شدن تب، دکمهٔ به‌روزرسانی و تاریخ هر ویدیو).
+- بخش «تازه‌های دیجی‌جو در آپارات» حذف نمی‌شود و همیشه فعال است؛ فقط قابل جابه‌جایی است. تعداد ویدیوها از تنظیمات قابل انتخاب است (۳ تا ۶).
+- رفع باگ جستجوی هوش مصنوعی‌ها (Gemini، DeepSeek و Qwen متن را کپی می‌کنند تا در صفحه بچسبانید) + موتورهای جدید Bing، DuckDuckGo، آپارات و ویکی‌پدیا.
+- ویرایش بیشتر: رنگ اصلی دلخواه، قالب ساعت ۱۲/۲۴ ساعته، تمرکز خودکار روی جستجو و تاریخ قمری کنار تاریخ شمسی.
+- ماشین‌حساب با صفحه‌کلید هم کار می‌کند، ویرایش کارها با دوبار کلیک، باز کردن لینک در تب جدید با Ctrl+کلیک و تایمر تمرکز دقیق‌تر.
 
 ## 📝 نسخهٔ ۱.۰.۰
 

@@ -169,7 +169,7 @@
         <div class="panel-head">
           <span class="drag-handle" title="برای جابه‌جایی بکشید">⋮⋮</span>
           <h2>تازه‌های دیجی‌جو در آپارات</h2>
-          <button class="collapse-btn" data-w="aparat">▾</button>
+          <button id="aparat-refresh" class="mini-ghost" title="به‌روزرسانی ویدیوها">↻</button>
         </div>
         <div class="panel-body">
           <div id="aparat-list" class="aparat-list"><div class="empty">در حال دریافت ویدیوها…</div></div>
@@ -339,6 +339,26 @@
         </select>
       </div>
       <div class="st-row">
+        <label class="st-label">رنگ اصلی</label>
+        <select id="st-accent" class="st-select">
+          <option value="">پیش‌فرض تم</option>
+          <option value="#3fe0c5">سبز فیروزه‌ای</option>
+          <option value="#4da3ff">آبی</option>
+          <option value="#b388ff">بنفش</option>
+          <option value="#ff8fab">صورتی</option>
+          <option value="#ff9d47">نارنجی</option>
+          <option value="#f2c14e">طلایی</option>
+          <option value="#ff5c5c">قرمز</option>
+        </select>
+      </div>
+      <div class="st-row">
+        <label class="st-label">قالب ساعت</label>
+        <select id="st-clock-format" class="st-select">
+          <option value="24">۲۴ ساعته</option>
+          <option value="12">۱۲ ساعته</option>
+        </select>
+      </div>
+      <div class="st-row">
         <label class="st-label">فونت</label>
         <select id="st-font" class="st-select">
           <option value="'Vazirmatn','Segoe UI',Tahoma,sans-serif">وزیرمتن</option>
@@ -382,6 +402,21 @@
     <div class="st-section">
       <h3>جستجو</h3>
       <div class="st-row"><label class="st-label">موتور پیش‌فرض</label><select id="st-engine" class="st-select"></select></div>
+      <label class="w-toggle" style="width:100%"><input type="checkbox" id="st-autofocus"> تمرکز خودکار روی جستجو هنگام باز شدن تب</label>
+    </div>
+
+    <div class="st-section">
+      <h3>ویدیوهای آپارات دیجی‌جو</h3>
+      <div class="st-row">
+        <label class="st-label">تعداد ویدیو</label>
+        <select id="st-aparat-count" class="st-select">
+          <option value="3">۳ ویدیو</option>
+          <option value="4">۴ ویدیو</option>
+          <option value="5">۵ ویدیو</option>
+          <option value="6">۶ ویدیو</option>
+        </select>
+      </div>
+      <p class="st-note">این بخش همیشه فعال است و حذف نمی‌شود؛ فقط می‌توانید با دستهٔ ⋮⋮ جابه‌جایش کنید. جدیدترین ویدیوها در هر بار باز شدن تب، تازه دریافت می‌شوند.</p>
     </div>
 
     <div class="st-section">
@@ -389,7 +424,7 @@
       <div class="w-grid">
         <label class="w-toggle"><input type="checkbox" id="w-side-right"> ستون راست (ابزارها)</label>
         <label class="w-toggle"><input type="checkbox" id="w-side-left"> ستون چپ</label>
-        <label class="w-toggle"><input type="checkbox" id="w-aparat"> ویدیوهای آپارات دیجی‌جو</label>
+        <label class="w-toggle locked-toggle" title="این بخش حذف نمی‌شود و فقط قابل جابه‌جایی است"><input type="checkbox" checked disabled> 🔒 ویدیوهای آپارات دیجی‌جو (همیشه فعال)</label>
         <label class="w-toggle"><input type="checkbox" id="w-ai"> دستیارهای AI</label>
         <label class="w-toggle"><input type="checkbox" id="w-weather"> آب‌وهوا</label>
         <label class="w-toggle"><input type="checkbox" id="w-focus"> تایمر تمرکز</label>
@@ -419,7 +454,7 @@
 
     <div class="st-section">
       <h3>دربارهٔ دیجی‌جو</h3>
-      <p class="st-note" style="margin-bottom:10px">نئوتَب دیجی‌جو — نسخهٔ ۱.۰.۰<br>ساخته‌شده توسط <b>دیجی‌جو | DIGijoo</b> — آموزش هوش مصنوعی و اپ‌های ادیت</p>
+      <p class="st-note" style="margin-bottom:10px">نئوتَب دیجی‌جو — نسخهٔ ۱.۱.۰<br>ساخته‌شده توسط <b>دیجی‌جو | DIGijoo</b> — آموزش هوش مصنوعی و اپ‌های ادیت</p>
       <div id="about-links" class="about-links"></div>
       <a class="donate-btn" href="https://donito.me/tahabavand">❤️ حمایت مالی از دیجی‌جو</a>
     </div>

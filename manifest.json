@@ -1,1 +1,27 @@
-{"author":"DIGijoo","chrome_url_overrides":{"newtab":"newtab.html"},"content_security_policy":{"extension_pages":"script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.open-meteo.com https://www.aparat.com"},"description":"تب جدید شیشه‌ای فارسی با ۱۷ تم، ۱۰ سبک بصری، ابزارهای کامل، جستجوی هوشمند و تازه‌ترین ویدیوهای آپارات دیجی‌جو.","homepage_url":"https://bioe.ir/digijoo","host_permissions":["https://api.open-meteo.com/*","https://www.aparat.com/*","https://www.google.com/*","https://fonts.googleapis.com/*","https://fonts.gstatic.com/*"],"manifest_version":3,"name":"نئوتَب دیجی‌جو | DIGijoo NeoTab","permissions":["storage","unlimitedStorage","geolocation"],"short_name":"نئوتَب دیجی‌جو","version":"1.0.0"}
+{
+  "author": "DIGijoo",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.open-meteo.com https://www.aparat.com"
+  },
+  "description": "تب جدید شیشه‌ای فارسی با ۱۷ تم، ۱۰ سبک بصری، ابزارهای کامل، جستجوی هوشمند و تازه‌ترین ویدیوهای آپارات دیجی‌جو.",
+  "homepage_url": "https://bioe.ir/digijoo",
+  "host_permissions": [
+    "https://api.open-meteo.com/*",
+    "https://www.aparat.com/*",
+    "https://www.google.com/*",
+    "https://fonts.googleapis.com/*",
+    "https://fonts.gstatic.com/*"
+  ],
+  "manifest_version": 3,
+  "name": "نئوتَب دیجی‌جو | DIGijoo NeoTab",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "geolocation"
+  ],
+  "short_name": "نئوتَب دیجی‌جو",
+  "version": "1.1.0"
+}
