@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>نئوتَب دیجی‌جو — داشبورد شیشه‌ای</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="night" data-style="glass">
+
+  <canvas id="sky"></canvas>
+  <video id="bg-video" class="bg-media hidden" muted loop playsinline></video>
+  <img id="bg-image" class="bg-media hidden" alt="">
+  <div class="bg-dim"></div>
+  <div class="grain"></div>
+
+  <header class="topbar">
+    <a class="brand" href="https://bioe.ir/digijoo" title="دیجی‌جو — همهٔ لینک‌ها"><span class="brand-mark">✦</span><span>نئوتَب</span><sup>دیجی‌جو</sup></a>
+    <div class="top-actions">
+      <button id="weather-chip" class="chip" title="به‌روزرسانی آب‌وهوا">🌡️ …</button>
+      <button id="bg-quick-btn" class="chip chip-icon" title="پس‌زمینه از کامپیوتر">🖼️</button>
+      <input id="bg-quick-input" type="file" accept="image/*,video/*" hidden>
+      <button id="toggle-right" class="chip chip-icon" title="ابزارها (ستون راست)">🛠️</button>
+      <button id="toggle-left" class="chip chip-icon" title="ابزارک‌ها (ستون چپ)">🧩</button>
+      <button id="settings-btn" class="chip chip-icon" title="تنظیمات">⚙️</button>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <!-- ستون راست: ابزارهای محاسباتی و سیستمی -->
+    <aside id="side-right" class="side-panel">
+
+      <div id="calc-card" class="panel glass widget" data-w="calc">
+        <div class="panel-head">
+          <span class="drag-handle" title="برای جابه‌جایی بکشید">⋮⋮</span>
+          <h2>ماشین‌حساب</h2>
+          <button class="collapse-btn" data-w="calc">▾</button>
+        </div>
+        <div class="panel-body">
+          <div id="calc-display" class="calc-display" dir="ltr">۰</div>
+          <div class="calc-keys">
+            <button class="calc-key ck-fn" data-v="C">C</button>
+            <button class="calc-key ck-fn" data-v="back">⌫</button>
+            <button class="calc-key ck-fn" data-v="(">(</button>
+            <button class="calc-key ck-fn" data-v=")">)</button>
+            <button class="calc-key" data-v="7">۷</button>
+            <button class="calc-key" data-v="8">۸</button>
+            <button class="calc-key" data-v="9">۹</button>
+            <button class="calc-key ck-op" data-v="÷">÷</button>
+            <button class="calc-key" data-v="4">۴</button>
+            <button class="calc-key" data-v="5">۵</button>
+            <button class="calc-key" data-v="6">۶</button>
+            <button class="calc-key ck-op" data-v="×">×</button>
+            <button class="calc-key" data-v="1">۱</button>
+            <button class="calc-key" data-v="2">۲</button>
+            <button class="calc-key" data-v="3">۳</button>
+            <button class="calc-key ck-op" data-v="−">−</button>
+            <button class="calc-key" data-v="%">٪</button>
+            <button class="calc-key" data-v="0">۰</button>
+            <button class="calc-key" data-v=".">.</button>
+            <button class="calc-key ck-eq" data-v="=">=</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="stopwatch-card" class="panel glass widget" data-w="stopwatch">
+        <div class="panel-head">
+          <span class="drag-handle" title="برای جابه‌جایی بکشید">⋮⋮</span>
+          <h2>کرونومتر</h2>
+          <button class="collapse-btn" data-w="stopwatch">▾</button>
+        </div>
+        <div class="panel-body">
+          <div id="sw-time" class="sw-time">۰۰:۰۰.۰۰</div>
+          <div class="sw-ctrl">
+            <button id="sw-start" class="btn-start">شروع</button>
+            <button id="sw-lap" class="btn-ghost">دور</button>
+            <button id="sw-reset" class="btn-ghost">از نو</button>
+          </div>
+          <div id="sw-laps" class="sw-laps"></div>
+        </div>
+      </div>
+
+      <div id="converter-card" class="panel glass widget" data-w="converter">
+        <div class="panel-head">
+          <span class="drag-handle" title="برای جابه‌جایی بکشید">⋮⋮</span>
+          <h2>تبدیل واحد</h2>
+          <button class="collapse-btn" data-w="converter">▾</button>
+        </div>
+        <div class="panel-body">
+          <div class="cv-row"><select id="cv-cat" class="st-select"></select></div>
+          <div class="cv-row">
+            <input id="cv-input" class="st-input" dir="ltr" value="1">
+            <button id="cv-swap" class="cv-swap" title="جابجایی">⇄</button>
+          </div>
+          <div class="cv-row">
+            <select id="cv-from" class="st-select"></select>
+            <select id="cv-to" class="st-select"></select>
+          </div>
+          <div id="cv-output" class="cv-output" dir="ltr"></div>
+        </div>
+      </div>
+
+      <div id="system-card" class="panel glass widget" data-w="system">
+        <div class="panel-head">
+          <span class="drag-handle" title="برای جابه‌جایی بکشید">⋮⋮</span>
+          <h2>سیستم</h2>
+          <button class="collapse-btn" data-w="system">▾</button>
+        </div>
+        <div class="panel-body">
+          <div class="sys-row"><span>🔋 باتری</span><b id="sys-battery">—</b></div>
+          <div class="sys-row"><span>🌐 اینترنت</span><b id="sys-net">—</b></div>
+          <div class="sys-row"><span>🖥️ رزولوشن</span><b id="sys-screen">—</b></div>
+          <div class="sys-row"><span>🕐 منطقه زمانی</span><b id="sys-tz">—</b></div>
+        </div>
+      </div>
+
+      <div id="worldclock-card" class="panel glass widget" data-w="worldclock">
+        <div class="panel-head">
+          <span class="drag-handle" title="برای جابه‌جایی بکشید">⋮⋮</span>
+          <h2>ساعت جهانی</h2>
+          <button class="collapse-btn" data-w="worldclock">▾</button>
+        </div>
+        <div class="panel-body"><div id="wc-list" class="wc-list"></div></div>
+      </div>
+
+    </aside>
+
+    <!-- ستون مرکزی -->
+    <section class="center">
+      <p id="greeting" class="greeting">سلام 👋</p>
+      <h1 class="clock"><span id="clock-main">۰۰:۰۰</span><span id="clock-sec">۰۰</span></h1>
+      <p id="clock-date" class="date-line"></p>
+
+      <p id="quote-line" class="quote-line">
+        <span id="quote-text"></span>
+        <span id="quote-author"></span>
+        <button id="quote-shuffle" title="شعر بعدی">↻</button>
+      </p>
+
+      <div class="search-wrap glass">
+        <button id="engine-btn" class="engine-btn" title="تغییر موتور جستجو">
+          <img id="engine-icon" src="" alt="موتور">
+          <span id="engine-name">Google</span>
+          <svg class="caret" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <input id="search-input" type="text" autocomplete="off" placeholder="جستجو در وب یا پرسش از هوش مصنوعی…">
+        <button id="search-go" title="جستجو">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        </button>
+        <div id="engine-menu" class="engine-menu glass hidden"></div>
+      </div>
+
+      <div class="links-area">
+        <div class="links-toolbar">
+          <nav id="breadcrumb" class="breadcrumb"></nav>
+        </div>
+        <div id="links-grid" class="links-grid"></div>
+      </div>
+    </section>
+
+    <!-- ستون چپ: ابزارهای روزمره -->
+    <aside id="side-left" class="side-panel">
+
+      <div id="aparat-card" class="panel glass widget" data-w="aparat">
+        <div class="panel-head">
+          <span class="drag-handle" title="برای جابه‌جایی بکشید">⋮⋮</span>
+          <h2>تازه‌های دیجی‌جو در آپارات</h2>
+          <button class="collapse-btn" data-w="aparat">▾</button>
+        </div>
+        <div class="panel-body">
+          <div id="aparat-list" class="aparat-list"><div class="empty">در حال دریافت ویدیوها…</div></div>
+          <a class="aparat-more" href="https://www.aparat.com/DIGijoo">▶ همهٔ ویدیوها در کانال آپارات دیجی‌جو</a>
+        </div>
+      </div>
+
+      <div id="ai-card" class="panel glass widget" data-w="ai">
+        <div class="panel-head">
+          <span class="drag-handle" title="برای جابه‌جایی بکشید">⋮⋮</span>
+          <h2>دستیارهای هوشمند</h2>
+          <button class="mini-add ai-add" title="افزودن">+</button>
+          <button class="collapse-btn" data-w="ai">▾</button>
+        </div>
+        <div class="panel-body">
+          <ul id="ai-list" class="ai-list"></ul>
+        </div>
+      </div>
+
+      <div id="weather-card" class="panel glass widget" data-w="weather">
+        <div class="panel-head">
+          <span class="drag-handle" title="برای جابه‌جایی بکشید">⋮⋮</span>
+          <h2>آب‌وهوا</h2>
+          <button class="collapse-btn" data-w="weather">▾</button>
+        </div>
+        <div class="panel-body">
+          <div class="w-row">
+            <span id="w-icon" class="w-icon">⛅</span>
+            <div>
+              <div id="w-temp" class="w-temp">--<small>°</small></div>
+              <div id="w-label" class="w-label">در حال دریافت…</div>
+            </div>
+          </div>
+          <div id="w-feel" class="w-feel"></div>
+          <div class="w-meta">
+            <span class="w-chip">بیشینه <b id="w-hi">-</b></span>
+            <span class="w-chip">کمینه <b id="w-lo">-</b></span>
+          </div>
+          <div id="fc-list" class="fc-list"></div>
+          <div class="w-city">
+            <span id="w-city-name">—</span>
+            <button id="w-refresh" class="mini-ghost" title="به‌روزرسانی">↻</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="focus-card" class="panel glass widget" data-w="focus">
+        <div class="panel-head">
+          <span class="drag-handle" title="برای جابه‌جایی بکشید">⋮⋮</span>
+          <h2>تایمر تمرکز</h2>
+          <button class="collapse-btn" data-w="focus">▾</button>
+        </div>
+        <div class="panel-body">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/><circle id="ring-fg" cx="60" cy="60" r="52"/></svg>
+            <div id="focus-time">۲۵:۰۰</div>
+          </div>
+          <div class="focus-modes">
+            <button id="fm-focus" class="fm active">تمرکز</button>
+            <button id="fm-short" class="fm">کوتاه</button>
+            <button id="fm-long" class="fm">بلند</button>
+          </div>
+          <div class="focus-ctrl">
+            <button id="focus-start" class="btn-start">شروع</button>
+            <button id="focus-reset" class="btn-ghost">از نو</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="todo-card" class="panel glass widget" data-w="todo">
+        <div class="panel-head">
+          <span class="drag-handle" title="برای جابه‌جایی بکشید">⋮⋮</span>
+          <h2>کارهای امروز</h2>
+          <button class="collapse-btn" data-w="todo">▾</button>
+        </div>
+        <div class="panel-body">
+          <div class="todo-add-row">
+            <input id="todo-input" placeholder="کار جدید…">
+            <button id="todo-add" class="mini-add" title="افزودن">+</button>
+          </div>
+          <div id="todo-list"></div>
+          <div class="todo-foot">
+            <span id="todo-count">—</span>
+            <button id="todo-clear" class="mini-ghost danger">پاک‌کردن انجام‌شده</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="calendar-card" class="panel glass widget" data-w="calendar">
+        <div class="panel-head">
+          <span class="drag-handle" title="برای جابه‌جایی بکشید">⋮⋮</span>
+          <h2>تقویم شمسی</h2>
+          <button class="collapse-btn" data-w="calendar">▾</button>
+        </div>
+        <div class="panel-body">
+          <div class="cal-nav">
+            <button id="cal-prev" class="cal-arrow" title="ماه قبل">›</button>
+            <span id="cal-caption"></span>
+            <button id="cal-next" class="cal-arrow" title="ماه بعد">‹</button>
+          </div>
+          <div id="cal-grid" class="cal-grid"></div>
+          <div id="cal-info" class="cal-info"></div>
+        </div>
+      </div>
+
+      <div id="notes-card" class="panel glass widget" data-w="notes">
+        <div class="panel-head">
+          <span class="drag-handle" title="برای جابه‌جایی بکشید">⋮⋮</span>
+          <h2>یادداشت سریع</h2>
+          <span id="notes-saved" class="notes-saved">✓</span>
+          <button class="collapse-btn" data-w="notes">▾</button>
+        </div>
+        <div class="panel-body">
+          <textarea id="quick-notes" placeholder="هر چیزی که در ذهنت هست…"></textarea>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- کشوی تنظیمات -->
+  <div id="drawer-backdrop"></div>
+  <aside id="settings-drawer">
+    <div class="drawer-head">
+      <h2>⚙️ تنظیمات</h2>
+      <button id="close-settings" class="icon-btn close-btn">✕</button>
+    </div>
+
+    <div class="st-section">
+      <h3>شخصی‌سازی</h3>
+      <div class="st-row"><label class="st-label">نام شما</label><input id="st-name" class="st-input" placeholder="دوست من"></div>
+      <div class="st-row">
+        <label class="st-label">سبک بصری</label>
+        <select id="st-style" class="st-select">
+          <option value="glass">شیشه‌ای (پیش‌فرض)</option>
+          <option value="neon">نئون</option>
+          <option value="minimal">مینیمال</option>
+          <option value="soft">نرم و مات</option>
+          <option value="retro">رترو</option>
+          <option value="carbon">کربن</option>
+          <option value="paper">کاغذی</option>
+          <option value="cyber">سایبر</option>
+          <option value="gold">طلایی</option>
+          <option value="clay">سفالی</option>
+        </select>
+      </div>
+      <div class="st-row">
+        <label class="st-label">تم رنگی</label>
+        <select id="st-theme" class="st-select">
+          <option value="auto">خودکار (بر اساس ساعت)</option>
+          <option value="light">روشن ☀️</option>
+          <option value="dawn">سحرگاه 🌅</option>
+          <option value="day">روز 🌤️</option>
+          <option value="dusk">غروب 🌇</option>
+          <option value="night">شب 🌙</option>
+          <option value="ocean">اقیانوس 🌊</option>
+          <option value="forest">جنگل 🌲</option>
+          <option value="galaxy">کهکشانی 🌌</option>
+          <option value="rose">رز 🌹</option>
+          <option value="midnight">نیمه‌شب 🌃</option>
+          <option value="sand">شنی 🏜️</option>
+          <option value="aurora">شفق قطبی 🌠</option>
+          <option value="ember">آتش 🔥</option>
+          <option value="mint">نعنایی 🍃</option>
+          <option value="slate">طوسی 🪨</option>
+          <option value="candy">آبنباتی 🍬</option>
+        </select>
+      </div>
+      <div class="st-row">
+        <label class="st-label">فونت</label>
+        <select id="st-font" class="st-select">
+          <option value="'Vazirmatn','Segoe UI',Tahoma,sans-serif">وزیرمتن</option>
+          <option value="Tahoma,'Segoe UI',sans-serif">Tahoma</option>
+          <option value="'Segoe UI',Tahoma,sans-serif">Segoe UI</option>
+          <option value="system-ui,sans-serif">پیش‌فرض سیستم</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="st-section">
+      <h3>آب‌وهوا — استان و شهر</h3>
+      <div class="st-row">
+        <label class="st-label">استان</label>
+        <select id="st-province" class="st-select"></select>
+      </div>
+      <div class="st-row">
+        <label class="st-label">شهر</label>
+        <select id="st-city" class="st-select"></select>
+      </div>
+      <p class="st-note">«خودکار» از موقعیت مکانی دستگاه استفاده می‌کند؛ در دسترس نبودن: تهران</p>
+    </div>
+
+    <div class="st-section">
+      <h3>پس‌زمینه از کامپیوتر</h3>
+      <div class="st-row">
+        <label class="file-label" for="st-bg">🖼️ انتخاب عکس / ویدیو</label>
+        <input id="st-bg" type="file" accept="image/*,video/*" hidden>
+        <button id="st-bg-clear" class="btn-plain">حذف</button>
+      </div>
+      <p class="st-note">حداکثر ۱۵ مگابایت — از دکمه 🖼️ نوار بالا هم می‌شود سریع آپلود کرد</p>
+    </div>
+
+    <div class="st-section">
+      <h3>افکت شیشه‌ای و سرعت</h3>
+      <div class="st-row"><label class="st-label">بلر</label><input id="st-blur" type="range" min="0" max="30" step="1"><span id="st-blur-val" class="range-val"></span></div>
+      <div class="st-row"><label class="st-label">شفافیت</label><input id="st-opacity" type="range" min="4" max="30" step="1"><span id="st-opacity-val" class="range-val"></span></div>
+      <label class="w-toggle" style="width:100%"><input type="checkbox" id="perf-mode"> ⚡ حالت سریع (بدون بلر و انیمیشن)</label>
+    </div>
+
+    <div class="st-section">
+      <h3>جستجو</h3>
+      <div class="st-row"><label class="st-label">موتور پیش‌فرض</label><select id="st-engine" class="st-select"></select></div>
+    </div>
+
+    <div class="st-section">
+      <h3>ابزارک‌ها و ستون‌ها</h3>
+      <div class="w-grid">
+        <label class="w-toggle"><input type="checkbox" id="w-side-right"> ستون راست (ابزارها)</label>
+        <label class="w-toggle"><input type="checkbox" id="w-side-left"> ستون چپ</label>
+        <label class="w-toggle"><input type="checkbox" id="w-aparat"> ویدیوهای آپارات دیجی‌جو</label>
+        <label class="w-toggle"><input type="checkbox" id="w-ai"> دستیارهای AI</label>
+        <label class="w-toggle"><input type="checkbox" id="w-weather"> آب‌وهوا</label>
+        <label class="w-toggle"><input type="checkbox" id="w-focus"> تایمر تمرکز</label>
+        <label class="w-toggle"><input type="checkbox" id="w-todo"> کارها</label>
+        <label class="w-toggle"><input type="checkbox" id="w-calendar"> تقویم</label>
+        <label class="w-toggle"><input type="checkbox" id="w-notes"> یادداشت</label>
+        <label class="w-toggle"><input type="checkbox" id="w-quote"> شعر روز</label>
+        <label class="w-toggle"><input type="checkbox" id="w-worldclock"> ساعت جهانی</label>
+        <label class="w-toggle"><input type="checkbox" id="w-calc"> ماشین‌حساب</label>
+        <label class="w-toggle"><input type="checkbox" id="w-stopwatch"> کرونومتر</label>
+        <label class="w-toggle"><input type="checkbox" id="w-converter"> تبدیل واحد</label>
+        <label class="w-toggle"><input type="checkbox" id="w-system"> سیستم</label>
+        <label class="w-toggle"><input type="checkbox" id="w-seconds"> ثانیه ساعت</label>
+      </div>
+      <p class="st-note">ترتیب ابزارک‌ها را با کشیدن دستهٔ ⋮⋮ عوض کنید — حتی بین دو ستون</p>
+    </div>
+
+    <div class="st-section">
+      <h3>داده‌ها</h3>
+      <div class="st-row">
+        <button id="export-data" class="btn-plain">📦 خروجی JSON</button>
+        <button id="import-data-btn" class="btn-plain">📥 ورود پشتیبان</button>
+        <input id="import-data" type="file" accept="application/json" hidden>
+      </div>
+      <div class="st-row"><button id="reset-data" class="btn-danger">🗑️ بازنشانی کامل</button></div>
+    </div>
+
+    <div class="st-section">
+      <h3>دربارهٔ دیجی‌جو</h3>
+      <p class="st-note" style="margin-bottom:10px">نئوتَب دیجی‌جو — نسخهٔ ۱.۰.۰<br>ساخته‌شده توسط <b>دیجی‌جو | DIGijoo</b> — آموزش هوش مصنوعی و اپ‌های ادیت</p>
+      <div id="about-links" class="about-links"></div>
+      <a class="donate-btn" href="https://donito.me/tahabavand">❤️ حمایت مالی از دیجی‌جو</a>
+    </div>
+  </aside>
+
+  <div id="modal-overlay"><div id="generic-modal" class="glass modal"></div></div>
+  <div id="toasts"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
