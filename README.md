@@ -6,9 +6,9 @@
 
 ![پیش‌نمایش نئوتَب دیجی‌جو](assets/preview.svg)
 
-![نسخه](https://img.shields.io/badge/version-1.1.0-3fe0c5) ![Manifest V3](https://img.shields.io/badge/Manifest-V3-123055) ![Chrome Edge Brave](https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20Brave-supported-ffb454) ![فارسی](https://img.shields.io/badge/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-RTL-63285c)
+![نسخه](https://img.shields.io/badge/version-1.2.0-3fe0c5) ![Manifest V3](https://img.shields.io/badge/Manifest-V3-123055) ![Chrome Edge Brave](https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20Brave-supported-ffb454) ![فارسی](https://img.shields.io/badge/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-RTL-63285c)
 
-**[⬇️ دانلود نسخهٔ ۱.۱.۰ (ZIP)](https://github.com/DIGijoo/DIGijoo-NeoTab/releases/download/v1.1.0/DIGijoo-NeoTab-v1.1.0.zip)**
+**[⬇️ دانلود نسخهٔ ۱.۲.۰ (ZIP)](https://github.com/DIGijoo/DIGijoo-NeoTab/releases/download/v1.2.0/DIGijoo-NeoTab-v1.2.0.zip)**
 
 [▶️ آپارات دیجی‌جو](https://www.aparat.com/DIGijoo) •
 [📺 یوتیوب دیجی‌جو](https://www.youtube.com/@DIGijoo-ai) •
@@ -93,6 +93,16 @@
 | `script.js` | منطق همهٔ ابزارک‌ها، ویدیوهای آپارات و بخش دیجی‌جو |
 | `assets/preview.svg` | تصویر پیش‌نمایش |
 | `assets/icon.svg` | آیکن افزونه |
+
+## 📝 نسخهٔ ۱.۲.۰
+
+- رفع باگ: ماشین‌حساب دکمهٔ «+» نداشت — اضافه شد و دکمهٔ «=» تمام‌عرض شد؛ تداخل صفحه‌کلید ماشین‌حساب با میان‌بر جستجو (/) و کلیک دوباره با Enter هم رفع شد.
+- رفع باگ: کشیدن ابزارک اگر وسط کار لغو می‌شد (pointercancel) ابزارک شناور می‌ماند؛ حالا سر جایش برمی‌گردد.
+- رفع باگ: موجودیت عددی خراب در خوراک آپارات می‌توانست کل فهرست ویدیوها را خراب کند؛ تجزیه‌گر امن‌تر شد و لینک و بندانگشتی کش هم اعتبارسنجی می‌شوند.
+- پایداری بیشتر: داده‌های ذخیره‌شده و فایل پشتیبان ورودی (دستیارها، کارها، یادداشت، تنظیمات، چیدمان) قبل از استفاده پاک‌سازی و محدود می‌شوند تا دادهٔ خراب صفحه را از کار نیندازد.
+- تازه: جستجوهای اخیر زیر کادر جستجو (تا ۸ مورد، با دکمهٔ پاک‌کردن).
+- تازه: تایمر تمرکز هنگام پایان صدای ملایم می‌دهد و زمان باقی‌مانده در عنوان تب دیده می‌شود.
+- تبدیل واحد حالا اعداد فارسی و ممیز فارسی را هم می‌فهمد.
 
 ## 📝 نسخهٔ ۱.۱.۰
 

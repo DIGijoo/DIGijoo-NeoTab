@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================
-   نئوتَب دیجی‌جو | DIGijoo NeoTab — نسخهٔ 1.1.0
+   نئوتَب دیجی‌جو | DIGijoo NeoTab — نسخهٔ 1.2.0
    ساخته‌شده توسط دیجی‌جو | DIGijoo
    آپارات: https://www.aparat.com/DIGijoo
    یوتیوب: https://www.youtube.com/@DIGijoo-ai
@@ -44,7 +44,7 @@ const safeUrl = u => {
 };
 /* ---------- دیجی‌جو ---------- */
 const DIGIJOO = {
-  version: '1.1.0',
+  version: '1.2.0',
   donate: 'https://donito.me/tahabavand',
   aparatRss: 'https://www.aparat.com/rss/DIGijoo',
   links: [
@@ -234,13 +234,20 @@ const state = {
 const defaultLinksRoot = () => ({ id: 'root', type: 'folder', name: 'root', children: [] });
 
 async function init() {
-  state.aiApps    = await Store.get('aiApps', DEFAULT_AI_APPS);
+  const savedAi = await Store.get('aiApps', DEFAULT_AI_APPS);
+  state.aiApps = (Array.isArray(savedAi) ? savedAi : DEFAULT_AI_APPS)
+    .map(a => { const u = a && safeUrl(a.url || ''); return u ? { id: a.id || uid(), name: String(a.name || 'دستیار'), url: u, icon: safeUrl(a.icon || '') || faviconFor(u) } : null; })
+    .filter(Boolean);
   const savedLinks = await Store.get('linksRoot', null);
-  state.linksRoot = savedLinks || { id: 'root', type: 'folder', name: 'root', children:
+  state.linksRoot = (savedLinks && Array.isArray(savedLinks.children)) ? savedLinks : { id: 'root', type: 'folder', name: 'root', children:
     DIGIJOO.links.slice(0, 8).map(l => ({ id: uid(), type: 'link', name: 'دیجی‌جو در ' + l.name, url: l.url, icon: faviconFor(l.url) })) };
   if (!savedLinks) await Store.set('linksRoot', state.linksRoot);
-  state.notes     = await Store.get('notes', '');
-  state.todos     = await Store.get('todos', []);
+  const savedNotes = await Store.get('notes', '');
+  state.notes = typeof savedNotes === 'string' ? savedNotes : '';
+  const savedTodos = await Store.get('todos', []);
+  state.todos = (Array.isArray(savedTodos) ? savedTodos : [])
+    .filter(t => t && typeof t.text === 'string' && t.text.trim())
+    .map(t => ({ id: t.id || uid(), text: t.text, done: !!t.done }));
   const saved = await Store.get('settings', {});
   state.settings = Object.assign(state.settings, saved);
   state.settings.widgets = Object.assign({ ...DEFAULT_WIDGETS }, saved.widgets || {});
@@ -251,7 +258,17 @@ async function init() {
   if (!state.settings.layout.right.length && !state.settings.layout.left.length)
     state.settings.layout = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
   state.settings.widgets.aparat = true; /* بخش آپارات حذف نمی‌شود */
+  if (!state.settings.collapsed || typeof state.settings.collapsed !== 'object') state.settings.collapsed = {};
   delete state.settings.collapsed.aparat;
+  const clampNum = (v, lo, hi, dflt) => { const n = +v; return isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt; };
+  state.settings.blur = clampNum(state.settings.blur, 0, 30, 12);
+  state.settings.opacity = clampNum(state.settings.opacity, 4, 30, 12);
+  state.settings.aparatCount = Math.round(clampNum(state.settings.aparatCount, 3, 6, 5));
+  if (!SEARCH_ENGINES[state.settings.defaultEngine]) state.settings.defaultEngine = 'google';
+  if (typeof state.settings.name !== 'string') state.settings.name = '';
+  if (state.settings.weatherLoc && !(isFinite(+state.settings.weatherLoc.lat) && isFinite(+state.settings.weatherLoc.lon)))
+    state.settings.weatherLoc = null;
+  state.settings.layout.left = state.settings.layout.left.filter(w => !state.settings.layout.right.includes(w));
   ALL_WIDGETS.forEach(w => {
     const inR = state.settings.layout.right.includes(w);
     const inL = state.settings.layout.left.includes(w);
@@ -447,6 +464,7 @@ function setupWidgetDrag() {
       const onUp = () => {
         document.removeEventListener('pointermove', onMove);
         document.removeEventListener('pointerup', onUp);
+        document.removeEventListener('pointercancel', onUp);
         document.body.classList.remove('is-dragging');
         if (!dragging) return;
         widget.classList.remove('dragging-float');
@@ -458,6 +476,7 @@ function setupWidgetDrag() {
 
       document.addEventListener('pointermove', onMove);
       document.addEventListener('pointerup', onUp);
+      document.addEventListener('pointercancel', onUp);
     });
   });
 }
@@ -595,7 +614,9 @@ async function loadWeather(force) {
     const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=5`);
     if (!r.ok) throw new Error('weather ' + r.status);
     const data = await r.json();
-    if (!data.current || !data.daily) throw new Error('weather shape');
+    if (!data.current || !data.daily || !Array.isArray(data.daily.time) || data.daily.time.length < 5 ||
+        !Array.isArray(data.daily.temperature_2m_max) || !Array.isArray(data.daily.temperature_2m_min))
+      throw new Error('weather shape');
     await Store.set('weatherCache', { t: Date.now(), data, city, key: cacheKey });
     renderWeather(data, city);
   } catch (e) {
@@ -656,6 +677,26 @@ function setupSearch() {
     }
   };
   refresh(); build();
+  const renderRecent = async () => {
+    const box = $('recent-searches'); if (!box) return;
+    const recent = await Store.get('recentSearches', []);
+    const list = Array.isArray(recent) ? recent.filter(x => typeof x === 'string' && x) : [];
+    box.innerHTML = '';
+    box.style.display = list.length ? '' : 'none';
+    list.forEach(q => {
+      const c = document.createElement('button');
+      c.className = 'recent-chip'; c.textContent = '🕘 ' + q; c.title = q;
+      c.addEventListener('click', () => { input.value = q; doSearch(); });
+      box.appendChild(c);
+    });
+    if (list.length) {
+      const clr = document.createElement('button');
+      clr.className = 'recent-chip recent-clear'; clr.textContent = '✕ پاک‌کردن';
+      clr.addEventListener('click', async () => { await Store.set('recentSearches', []); renderRecent(); });
+      box.appendChild(clr);
+    }
+  };
+  renderRecent();
   btn.addEventListener('click', e => {
     e.stopPropagation();
     menu.classList.toggle('hidden');
@@ -665,11 +706,14 @@ function setupSearch() {
     if (e.target.closest('#engine-btn') || e.target.closest('#engine-menu')) return;
     closeMenu();
   });
-  const doSearch = () => {
+  const doSearch = async () => {
     const q = input.value.trim(); if (!q) return;
     const e = SEARCH_ENGINES[state.settings.defaultEngine] || SEARCH_ENGINES.google;
+    const recent = (await Store.get('recentSearches', []));
+    const list = [q, ...(Array.isArray(recent) ? recent : []).filter(x => x !== q)].slice(0, 8);
+    await Store.set('recentSearches', list);
     if (e.copy) {
-      try { navigator.clipboard.writeText(q); } catch (err) {}
+      try { await navigator.clipboard.writeText(q); } catch (err) {}
       toast('متن کپی شد — در صفحهٔ بازشده Paste کنید (Ctrl+V)', '📋');
       setTimeout(() => openHere(e.url(q)), 350);
     } else {
@@ -983,11 +1027,23 @@ const Focus = {
     if (this.iv) { this.stop(); $('focus-start').textContent = 'ادامه'; }
     else { this.endAt = Date.now() + this.rem * 1000; this.iv = setInterval(() => this.step(), 250); $('focus-start').textContent = 'توقف'; }
   },
-  stop() { clearInterval(this.iv); this.iv = null; },
+  stop() { clearInterval(this.iv); this.iv = null; document.title = 'نئوتَب دیجی‌جو — داشبورد شیشه‌ای'; },
   step() {
     this.rem = Math.max(0, Math.round((this.endAt - Date.now()) / 1000));
     if (this.rem <= 0) {
       this.rem = 0; this.render(); this.stop();
+      document.title = 'نئوتَب دیجی‌جو — داشبورد شیشه‌ای';
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [880, 1174].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.value = f; o.type = 'sine';
+          g.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.22);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.22 + 0.35);
+          o.connect(g).connect(ctx.destination);
+          o.start(ctx.currentTime + i * 0.22); o.stop(ctx.currentTime + i * 0.22 + 0.4);
+        });
+      } catch (e) {}
       toast(this.mode === 'focus' ? 'تایمر تمرکز تمام شد — استراحت کن ☕' : 'استراحت تمام شد — بریم سر کار 🚀', '⏰');
       this.setMode(this.mode === 'focus' ? 'short' : 'focus');
       return;
@@ -996,6 +1052,7 @@ const Focus = {
   },
   render() {
     $('focus-time').textContent = faDigits(`${pad2(Math.floor(this.rem / 60))}:${pad2(this.rem % 60)}`);
+    if (this.iv) document.title = '⏰ ' + faDigits(`${pad2(Math.floor(this.rem / 60))}:${pad2(this.rem % 60)}`) + ' — نئوتَب دیجی‌جو';
     const ring = $('ring-fg');
     ring.style.strokeDasharray = this.C;
     ring.style.strokeDashoffset = this.C * (1 - this.rem / this.tot);
@@ -1184,16 +1241,14 @@ function setupCalc() {
   document.addEventListener('keydown', e => {
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (document.querySelector('#modal-overlay.show') || document.body.classList.contains('settings-open')) return;
     if (!$('calc-card') || $('calc-card').style.display === 'none') return;
-    const map = { Enter: '=', '=': '=', Backspace: 'back', Escape: 'C', '*': '×', '/': '÷', '-': '−', '+': '+', '%': '%', '.': '.', '(': '(', ')': ')' };
+    /* Enter/فاصله روی دکمهٔ فوکوس‌شده کلیک بومی خودش را دارد؛ دوباره نزن */
+    if ((e.key === 'Enter' || e.key === ' ') && tag === 'BUTTON') return;
+    const map = { Enter: '=', '=': '=', Backspace: 'back', Escape: 'C', '*': '×', '-': '−', '+': '+', '%': '%', '.': '.', '(': '(', ')': ')' };
     const v = /^[0-9]$/.test(e.key) ? e.key : map[e.key];
     if (!v) return;
-    const btn = document.querySelector(`.calc-key[data-v="${v}"]`) ||
-      [...document.querySelectorAll('.calc-key')].find(b => b.dataset.v === '+');
-    if (v === '+' && !document.querySelector('.calc-key[data-v="+"]')) {
-      if (expr && !lastIsOp(expr)) { expr += '+'; show(); }
-      return;
-    }
+    const btn = document.querySelector(`.calc-key[data-v="${v}"]`);
     if (btn) { e.preventDefault(); btn.click(); }
   });
   show();
@@ -1242,7 +1297,7 @@ function setupConverter() {
     calc();
   };
   const calc = () => {
-    const v = parseFloat(inp.value);
+    const v = parseFloat(toEn(inp.value).replace(/[٫,]/g, '.'));
     if (isNaN(v)) { out.textContent = '—'; return; }
     const c = cat.value; let r;
     if (c === 'temp') {
@@ -1469,7 +1524,9 @@ function setupSettings() {
           if (d.settings.layout) state.settings.layout = d.settings.layout;
         }
         if (typeof d.notes === 'string') state.notes = d.notes;
-        if (Array.isArray(d.todos)) state.todos = d.todos;
+        if (Array.isArray(d.todos)) state.todos = d.todos
+          .filter(t => t && typeof t.text === 'string' && t.text.trim())
+          .map(t => ({ id: uid(), text: t.text, done: !!t.done }));
         await Promise.all([
           Store.set('aiApps', state.aiApps), Store.set('linksRoot', state.linksRoot),
           Store.set('settings', state.settings), Store.set('notes', state.notes), Store.set('todos', state.todos)
@@ -1481,7 +1538,7 @@ function setupSettings() {
   });
   $('reset-data').addEventListener('click', async () => {
     if (!confirm('همهٔ داده‌ها پاک می‌شوند. مطمئنید؟')) return;
-    await Promise.all(['aiApps', 'linksRoot', 'settings', 'notes', 'todos', 'weatherCache', 'aparatCache', 'digijooMeta'].map(k => Store.remove(k)));
+    await Promise.all(['aiApps', 'linksRoot', 'settings', 'notes', 'todos', 'weatherCache', 'aparatCache', 'digijooMeta', 'recentSearches'].map(k => Store.remove(k)));
     location.reload();
   });
 }
@@ -1592,7 +1649,8 @@ function decodeEntities(t) {
     .replace(/&laquo;/g, '«').replace(/&raquo;/g, '»')
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n))
+    .replace(/&#x([0-9a-fA-F]+);/g, (m, n) => { const c = parseInt(n, 16); return c <= 0x10FFFF ? String.fromCodePoint(c) : ''; })
+    .replace(/&#(\d+);/g, (m, n) => { const c = +n; return c <= 0x10FFFF ? String.fromCodePoint(c) : ''; })
     .replace(/&amp;/g, '&')
     .replace(/<[^>]+>/g, '')
     .trim();
@@ -1650,7 +1708,7 @@ async function setupAparat(force) {
   const list = $('aparat-list');
   if (!list || aparatLoading) return;
   aparatLoading = true;
-  const count = Math.min(6, Math.max(3, state.settings.aparatCount || 5));
+  const count = Math.min(6, Math.max(3, Math.round(+state.settings.aparatCount) || 5));
   const cached = await Store.get('aparatCache', null);
   const hasCache = cached && Array.isArray(cached.videos) && cached.videos.length;
   if (hasCache) renderAparat(cached.videos.slice(0, count));
@@ -1693,12 +1751,14 @@ function renderAparat(videos) {
   if (!list) return;
   list.innerHTML = '';
   videos.forEach(v => {
+    const link = safeUrl(v && v.link || '');
+    if (!link) return;
     const a = document.createElement('a');
     a.className = 'aparat-item';
-    a.href = v.link;
+    a.href = link;
     a.title = v.title;
-    const thumb = v.thumb
-      ? `<img src="${escAttr(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+    const thumb = safeUrl(v.thumb || '')
+      ? `<img src="${escAttr(safeUrl(v.thumb))}" alt="" loading="lazy" referrerpolicy="no-referrer">`
       : '<span class="aparat-thumb-fallback">▶</span>';
     const when = v.date ? `<span class="aparat-date">${esc(relDateFa(v.date))}</span>` : '';
     a.innerHTML = `<span class="aparat-thumb">${thumb}<span class="aparat-play">▶</span></span>
